@@ -2,12 +2,13 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Transaction;
 use App\Models\Category;
+use App\Models\Transaction;
+use App\Models\User;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Symfony\Component\HttpFoundation\StreamedResponse;
-use Barryvdh\DomPDF\Facade\Pdf;
 
 class TransactionController extends Controller
 {
@@ -16,20 +17,17 @@ class TransactionController extends Controller
         $query = Transaction::where('user_id', Auth::id())
             ->with('category');
 
-        // SEARCH
         if ($request->search) {
             $query->where(function ($q) use ($request) {
                 $q->where('note', 'like', '%' . $request->search . '%')
-                  ->orWhere('amount', 'like', '%' . $request->search . '%');
+                    ->orWhere('amount', 'like', '%' . $request->search . '%');
             });
         }
 
-        // FILTER KATEGORI
         if ($request->category_id) {
             $query->where('category_id', $request->category_id);
         }
 
-        // FILTER TANGGAL
         if ($request->date) {
             $query->whereDate('date', $request->date);
         }
@@ -47,42 +45,39 @@ class TransactionController extends Controller
     }
 
     public function store(Request $request)
-{
-    $request->validate([
-        'amount' => 'required|numeric|min:0',
-        'category_id' => 'required',
-        'date' => 'required|date'
-    ]);
+    {
+        $request->validate([
+            'amount' => 'required|numeric|min:0',
+            'category_id' => 'required',
+            'date' => 'required|date',
+        ]);
 
-    $user = Auth::user();
+        $user = User::findOrFail(Auth::id());
 
-    $quantity = $request->quantity ?? 1;
-    $total = $request->amount * $quantity;
+        $quantity = $request->quantity ?? 1;
+        $total = $request->amount * $quantity;
 
-    // CEK LANGSUNG DARI SALDO
-    if ($user->balance < $total) {
-        return back()->with('error', 'Saldo tidak mencukupi!');
+        if ($user->balance < $total) {
+            return back()->with('error', 'Saldo tidak mencukupi!');
+        }
+
+        Transaction::create([
+            'user_id' => $user->id,
+            'category_id' => $request->category_id,
+            'amount' => $request->amount,
+            'quantity' => $quantity,
+            'date' => \Carbon\Carbon::parse($request->date),
+            'note' => $request->note,
+        ]);
+
+        $user->balance -= $total;
+        $user->save();
+
+        return redirect()->route('transactions.index')
+            ->with('success', 'Berhasil tambah transaksi!');
     }
 
-    // simpan transaksi
-    Transaction::create([
-        'user_id' => $user->id,
-        'category_id' => $request->category_id,
-        'amount' => $request->amount,
-        'quantity' => $quantity,
-        'date' => \Carbon\Carbon::parse($request->date),
-        'note' => $request->note,
-    ]);
-
-    //  KURANGI SALDO 
-    $user->balance -= $total;
-    $user->save();
-
-    return redirect()->route('transactions.index')
-        ->with('success', 'Berhasil tambah transaksi!');
-}
-
-    public function edit($id)
+    public function edit(int $id)
     {
         $transaction = Transaction::where('id', $id)
             ->where('user_id', Auth::id())
@@ -93,57 +88,54 @@ class TransactionController extends Controller
         return view('transactions.edit', compact('transaction', 'categories'));
     }
 
-    public function update(Request $request, $id)
-{
-    $request->validate([
-        'amount' => 'required|numeric',
-        'category_id' => 'required',
-        'date' => 'required|date'
-    ]);
+    public function update(Request $request, int $id)
+    {
+        $request->validate([
+            'amount' => 'required|numeric',
+            'category_id' => 'required',
+            'date' => 'required|date',
+        ]);
 
-    $transaction = Transaction::where('id', $id)
-        ->where('user_id', Auth::id())
-        ->firstOrFail();
+        $transaction = Transaction::where('id', $id)
+            ->where('user_id', Auth::id())
+            ->firstOrFail();
 
-    $user = Auth::user();
+        $user = User::findOrFail(Auth::id());
 
-    $oldTotal = $transaction->amount * $transaction->quantity;
-    $newQuantity = $request->quantity ?? 1;
-    $newTotal = $request->amount * $newQuantity;
+        $oldTotal = $transaction->amount * $transaction->quantity;
+        $newQuantity = $request->quantity ?? 1;
+        $newTotal = $request->amount * $newQuantity;
+        $difference = $newTotal - $oldTotal;
 
-    $difference = $newTotal - $oldTotal;
+        if ($difference > 0 && $user->balance < $difference) {
+            return back()->with('error', 'Saldo tidak mencukupi!');
+        }
 
-    // cek saldo kalau nambah
-    if ($difference > 0 && $user->balance < $difference) {
-        return back()->with('error', 'Saldo tidak mencukupi!');
+        $transaction->update([
+            'category_id' => $request->category_id,
+            'amount' => $request->amount,
+            'quantity' => $newQuantity,
+            'date' => \Carbon\Carbon::parse($request->date),
+            'note' => $request->note,
+        ]);
+
+        $user->balance -= $difference;
+        $user->save();
+
+        return redirect()->route('transactions.index')
+            ->with('success', 'Berhasil update!');
     }
 
-    // update transaksi
-    $transaction->update([
-        'category_id' => $request->category_id,
-        'amount' => $request->amount,
-        'quantity' => $newQuantity,
-        'date' => \Carbon\Carbon::parse($request->date),
-        'note' => $request->note,
-    ]);
+    public function destroy(int $id)
+    {
+        $transaction = Transaction::where('id', $id)
+            ->where('user_id', Auth::id())
+            ->firstOrFail();
 
-    // update saldo
-    $user->balance -= $difference;
-    $user->save();
+        $transaction->delete();
 
-    return redirect()->route('transactions.index')->with('success', 'Berhasil update!');
-}
-
-    public function destroy($id)
-{
-    $transaction = Transaction::where('id', $id)
-        ->where('user_id', Auth::id())
-        ->firstOrFail();
-
-    $transaction->delete();
-
-    return back()->with('success', 'Data dihapus');
-}
+        return back()->with('success', 'Data dihapus');
+    }
 
     public function export()
     {
@@ -159,9 +151,9 @@ class TransactionController extends Controller
             foreach ($transactions as $t) {
                 fputcsv($handle, [
                     $t->amount,
-                    $t->category->name,
+                    $t->category?->name ?? 'Tanpa Kategori',
                     $t->date,
-                    $t->note
+                    $t->note,
                 ]);
             }
 
@@ -176,12 +168,13 @@ class TransactionController extends Controller
 
     public function exportPdf()
     {
-        $user = Auth::user();
+        $user = User::findOrFail(Auth::id());
+
         $transactions = Transaction::where('user_id', Auth::id())
             ->with('category')
             ->get();
 
-        $pdf = Pdf::loadView('transactions.pdf', compact('transactions','user'));
+        $pdf = Pdf::loadView('transactions.pdf', compact('transactions', 'user'));
 
         return $pdf->download('transactions.pdf');
     }

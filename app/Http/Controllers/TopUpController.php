@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use App\Models\User;
 
 class TopUpController extends Controller
 {
@@ -21,7 +22,7 @@ class TopUpController extends Controller
             return back()->with('error', 'Minimal top up Rp 10.000');
         }
 
-        $user = Auth::user();
+        $user = User::findOrFail(Auth::id());
 
         // langsung tambah saldo
         $user->balance += $amount;

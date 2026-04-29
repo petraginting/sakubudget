@@ -92,6 +92,8 @@ Route::post('/notifications/read', function () {
 
 });
 
+Route::post('/categories/{id}/budget', [CategoryController::class, 'updateBudget'])
+    ->name('categories.updateBudget');
 /*
 |--------------------------------------------------------------------------
 | Auth Routes

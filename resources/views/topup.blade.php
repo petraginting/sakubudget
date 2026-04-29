@@ -61,45 +61,6 @@
                 </div>
             </div>
 
-            <hr class="border-gray-100 mb-8">
-
-            <h3 class="text-lg font-bold text-gray-800 mb-4 flex items-center gap-2">
-                <div class="w-8 h-8 bg-[#e6f4f8] text-[#2b95b1] rounded-full flex items-center justify-center text-sm">2</div>
-                Metode Pembayaran
-            </h3>
-
-            <div class="pl-10 space-y-4 mb-10">
-                <label class="flex items-center justify-between p-4 bg-gray-50 rounded-xl border border-gray-200 cursor-pointer hover:bg-gray-100 transition group relative">
-                    <input type="radio" name="payment_method" value="bank_transfer" class="peer sr-only" checked>
-                    <div class="absolute inset-0 rounded-xl border-2 border-transparent peer-checked:border-[#2b95b1] pointer-events-none transition"></div>
-                    
-                    <div class="flex items-center gap-4 relative z-10">
-                        <div class="w-12 h-12 bg-white shadow-sm border border-gray-100 rounded-lg flex items-center justify-center text-blue-600 text-xl">
-                            <i class="fa-solid fa-building-columns"></i>
-                        </div>
-                        <div>
-                            <p class="font-bold text-gray-800">Transfer Bank</p>
-                            <p class="text-xs text-gray-500">BCA, BNI, Mandiri, BRI</p>
-                        </div>
-                    </div>
-                </label>
-
-                <label class="flex items-center justify-between p-4 bg-gray-50 rounded-xl border border-gray-200 cursor-pointer hover:bg-gray-100 transition group relative">
-                    <input type="radio" name="payment_method" value="qris" class="peer sr-only">
-                    <div class="absolute inset-0 rounded-xl border-2 border-transparent peer-checked:border-[#2b95b1] pointer-events-none transition"></div>
-                    
-                    <div class="flex items-center gap-4 relative z-10">
-                        <div class="w-12 h-12 bg-white shadow-sm border border-gray-100 rounded-lg flex items-center justify-center text-pink-600 text-2xl">
-                            <i class="fa-solid fa-qrcode"></i>
-                        </div>
-                        <div>
-                            <p class="font-bold text-gray-800">QRIS</p>
-                            <p class="text-xs text-gray-500">Gopay, OVO, Dana, ShopeePay</p>
-                        </div>
-                    </div>
-                </label>
-            </div>
-
             <div class="pl-10">
                 <button type="submit" class="w-full bg-[#2b95b1] text-white px-6 py-4 rounded-xl hover:bg-[#237a91] font-bold text-lg shadow-sm transition flex items-center justify-center gap-2">
                     Lanjutkan Pembayaran

@@ -7,15 +7,22 @@
         Halo, {{ Auth::user()->name ?? 'User' }}
     </h1>
     <p class="text-sm text-gray-500 mt-1">
-        Ringkasan keuangan Anda hari ini
+        Ringkasan keuangan Anda bulan ini
     </p>
 </div>
-
 
 {{-- ALERT --}}
 @if($status == "BAHAYA")
     <div class="bg-red-500 text-white p-4 rounded-xl mb-6 shadow-sm">
-        Status BAHAYA! Pengeluaran terlalu tinggi!
+        Status BAHAYA! Pengeluaran Anda terlalu cepat dibanding waktu berjalan.
+    </div>
+@elseif($status == "WASPADA")
+    <div class="bg-orange-500 text-white p-4 rounded-xl mb-6 shadow-sm">
+        Status WASPADA! Pengeluaran mulai lebih cepat dari progress bulan ini.
+    </div>
+@elseif($status == "BELUM ADA DATA")
+    <div class="bg-gray-500 text-white p-4 rounded-xl mb-6 shadow-sm">
+        Belum ada data transaksi bulan ini.
     </div>
 @endif
 
@@ -30,29 +37,36 @@
         </h2>
 
         <p class="text-sm text-white/80">
-            Total Pengeluaran: Rp {{ number_format($totalPengeluaran, 0, ',', '.') }}
+            Total Pengeluaran Bulan Ini: Rp {{ number_format($totalPengeluaran, 0, ',', '.') }}
         </p>
     </div>
 
     {{-- STATUS --}}
     <div class="bg-white rounded-2xl p-6 shadow-sm flex flex-col items-center justify-center text-center">
-
         <p class="text-sm text-gray-500 mb-4">Status Keuangan</p>
 
         <div class="relative w-32 h-32 mb-4">
             <svg class="w-full h-full transform -rotate-90">
-                <circle cx="50%" cy="50%" r="45"
+                <circle
+                    cx="50%"
+                    cy="50%"
+                    r="45"
                     stroke="#e5e7eb"
                     stroke-width="10"
-                    fill="none"/>
+                    fill="none"
+                />
                 
-                <circle cx="50%" cy="50%" r="45"
+                <circle
+                    cx="50%"
+                    cy="50%"
+                    r="45"
                     stroke="{{ $color }}"
                     stroke-width="10"
                     fill="none"
                     stroke-dasharray="282.6"
                     stroke-dashoffset="{{ 282.6 - (282.6 * $percentage / 100) }}"
-                    stroke-linecap="round"/>
+                    stroke-linecap="round"
+                />
             </svg>
 
             <div class="absolute inset-0 flex flex-col items-center justify-center">
@@ -66,8 +80,20 @@
         </div>
 
         <p class="text-xs text-gray-400">
-            Berdasarkan sisa saldo Anda
+            Sisa budget bulan ini
         </p>
+
+        <div class="mt-4 w-full space-y-2 text-left">
+            <div>
+                <p class="text-xs text-gray-500">Progress waktu bulan ini</p>
+                <p class="text-sm font-semibold text-gray-800">{{ round($timeProgress) }}%</p>
+            </div>
+
+            <div>
+                <p class="text-xs text-gray-500">Progress pengeluaran</p>
+                <p class="text-sm font-semibold text-gray-800">{{ round($expenseProgress) }}%</p>
+            </div>
+        </div>
     </div>
 
 </div>
@@ -78,18 +104,17 @@
     <p class="text-sm text-gray-500">Pengeluaran Terbesar</p>
 
     <h2 class="text-2xl font-bold text-red-500">
-        Rp {{ number_format($maxTransaction->amount * $maxTransaction->quantity, 0, ',', '.') }}
+        Rp {{ number_format($maxTransaction->amount * ($maxTransaction->quantity ?? 1), 0, ',', '.') }}
     </h2>
 
     <p class="text-sm text-gray-500">
-        {{ $maxTransaction->category->name }}
+        {{ $maxTransaction->category?->name ?? 'Tanpa Kategori' }}
     </p>
 </div>
 @endif
 
 {{-- TRANSAKSI TERBARU --}}
 <div class="bg-white rounded-2xl p-6 shadow-sm mb-6">
-    
     <div class="flex justify-between mb-4">
         <h3 class="font-bold text-gray-800">Transaksi Terbaru</h3>
         <a href="{{ route('transactions.index') }}" class="text-[#2b95b1] text-sm">
@@ -101,22 +126,21 @@
         <div class="flex justify-between border-b py-3">
             <div>
                 <p class="font-medium">
-                    {{ $t->note ?? $t->category->name }}
+                    {{ $t->note ?? $t->category?->name ?? 'Tanpa Keterangan' }}
                 </p>
 
                 <p class="text-xs text-gray-400">
-                    {{ $t->date->format('d M Y') }}
+                    {{ \Carbon\Carbon::parse($t->date)->format('d M Y') }}
                 </p>
             </div>
 
             <p class="font-bold text-red-500">
-                - Rp {{ number_format($t->amount * $t->quantity, 0, ',', '.') }}
+                - Rp {{ number_format($t->amount * ($t->quantity ?? 1), 0, ',', '.') }}
             </p>
         </div>
     @empty
         <p class="text-gray-400">Belum ada transaksi</p>
     @endforelse
-
 </div>
 
 @endsection

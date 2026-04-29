@@ -90,25 +90,6 @@
         </div>
 
         <div class="flex flex-col gap-6">
-            
-            <div class="bg-white rounded-2xl p-6 shadow-sm">
-                <h3 class="text-lg font-bold text-gray-800 mb-6">Keamanan Akun</h3>
-                
-                <div class="flex items-center justify-between bg-gray-50 p-4 rounded-xl border border-gray-100">
-                    <div class="flex items-center gap-4">
-                        <div class="w-10 h-10 bg-[#e6f4f8] text-[#2b95b1] rounded-full flex items-center justify-center text-sm shrink-0">
-                            <i class="fa-solid fa-mobile-screen-button"></i>
-                        </div>
-                        <div>
-                            <p class="text-sm font-bold text-gray-800">Two-Factor Auth (2FA)</p>
-                            <p class="text-[10px] text-gray-400">Amankan login dengan kode</p>
-                        </div>
-                    </div>
-                    <div class="w-10 h-5 bg-gray-200 rounded-full relative cursor-pointer shadow-inner shrink-0">
-                        <div class="absolute left-1 top-1 w-3 h-3 bg-white shadow-sm rounded-full transition-all"></div>
-                    </div>
-                </div>
-            </div>
 
             <div class="bg-white rounded-2xl p-6 shadow-sm flex-1">
                 <h3 class="text-lg font-bold text-gray-800 mb-2">Ganti Kata Sandi</h3>

@@ -1,3 +1,4 @@
+
 @extends('layouts.app')
 
 @section('content')
@@ -64,6 +65,24 @@
         <p class="text-xs text-gray-400 mb-3">
             Batas: Rp {{ number_format($limit, 0, ',', '.') }}
         </p>
+        <p class="text-xs text-gray-400 mb-3">
+    Batas: Rp {{ number_format($limit, 0, ',', '.') }}
+</p>
+
+<form action="{{ route('categories.updateBudget', $first->category->id) }}" method="POST" class="mt-3">
+    @csrf
+
+    <div class="flex items-center gap-2">
+        <input type="number" name="budget_limit"
+            value="{{ $limit }}"
+            class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm">
+
+        <button type="submit"
+            class="bg-blue-500 text-white px-3 py-2 rounded-lg text-sm">
+            Simpan
+        </button>
+    </div>
+</form>
 
         {{-- Progress --}}
         <div class="w-full bg-gray-100 rounded-full h-2">

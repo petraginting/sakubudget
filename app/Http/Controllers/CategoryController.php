@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Transaction;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Http\Request;
 
 class CategoryController extends Controller
 {
@@ -53,5 +54,18 @@ class CategoryController extends Controller
         'monthLabels',
         'monthData'
     ));
+}
+public function updateBudget(Request $request, $id)
+{
+    $request->validate([
+        'budget_limit' => 'required|numeric|min:0'
+    ]);
+
+    $category = \App\Models\Category::findOrFail($id);
+
+    $category->budget_limit = $request->budget_limit;
+    $category->save();
+
+    return back()->with('success', 'Budget berhasil diupdate!');
 }
 }
