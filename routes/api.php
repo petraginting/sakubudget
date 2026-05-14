@@ -48,3 +48,10 @@ Route::post('/transactions', function (Request $request) {
         'data' => $transaction
     ]);
 });
+
+Route::get('/test', function () {
+    return response()->json([
+        'success' => true,
+        'message' => 'Test API berhasil!'
+    ]);
+});
